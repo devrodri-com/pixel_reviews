@@ -41,3 +41,14 @@ class UserSchema(SQLAlchemySchema):
 
     def get_total_wishlist(self, obj):
         return obj.total_wishlist
+
+
+class SessionUserSchema(SQLAlchemySchema):
+    class Meta:
+        model = User
+
+    user_id = auto_field()
+    email = auto_field()
+    username = auto_field()
+    avatar_url = auto_field(data_key="avatarUrl")
+    created_at = auto_field(data_key="createdAt")

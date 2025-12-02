@@ -4,6 +4,8 @@ from app.database import UserManager, AuthManager
 from app.utils.jwt_handler import JwtHandler
 from app.utils import password_handler, reset_token_handler
 from app.services.email_sender import EmailSender
+from app.schemas.user_schema import SessionUserSchema
+from app.models.user import User
 
 email_sender = EmailSender()
 
@@ -133,8 +135,12 @@ def verify():
     payload = JwtHandler.check_jwt(token)
     if payload:
         user_id = int(payload["sub"])
-        user = UserManager.get_user_by_id(user_id=user_id)
-        return jsonify({"user": user}), 200
+        with UserManager.get_session() as session:
+            user = session.query(User).filter(User.user_id == user_id).first()
+            if not user:
+                return jsonify({"error": "user not found"}), 401
+            user_data = SessionUserSchema().dump(user)
+            return jsonify({"user": user_data}), 200
     else:
         return jsonify({"error": "user not authenticated"}), 401
 
